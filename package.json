@@ -1,0 +1,20 @@
+{
+  "name": "daily-income",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:api": "node --env-file=.env.local local-api/server.js",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "test:mysql": "node --env-file=.env.local --test test/mysql-live.test.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.14.3"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

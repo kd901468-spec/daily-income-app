@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#157c72">
+  <link rel="icon" type="image/svg+xml" href="/daily-income-icon.svg">
+  <title>Daily Income</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #68766f;
+      --line: #dde5df;
+      --paper: #f1f5f2;
+      --white: #fff;
+      --green: #116b61;
+      --green-light: #def1ec;
+      --lime: #9ddbc4;
+      --coral: #d96f50;
+      --gold: #c79a35;
+      --shadow: 0 10px 28px rgb(28 45 38 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#d3e1da 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+      font-family: "Aptos", "Trebuchet MS", sans-serif;
+      font-size: 14px;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 26px 18px 20px;
+      color: #f5f7f2;
+      background: #153e36;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px; }
+    .brand-mark {
+      display: block;
+      width: 35px;
+      height: 35px;
+      border-radius: 11px;
+      object-fit: cover;
+    }
+    .brand-name { font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: 19px; font-weight: 800; letter-spacing: 0; }
+    .side-label { margin: 48px 8px 12px; color: #a7b9ae; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 43px;
+      padding: 0 12px;
+      border-radius: 7px;
+      color: #eaf0e9;
+      text-decoration: none;
+    }
+    .sidebar nav { display: grid; gap: 4px; }
+    .side-link { border: 1px solid transparent; font-weight: 650; transition: background .16s, color .16s, border-color .16s; }
+    .side-link:hover { background: rgb(255 255 255 / 8%); }
+    .side-link.active { color: #16382f; background: #b7ead8; border-color: rgb(255 255 255 / 38%); font-weight: 800; }
+    .side-icon { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; }
+    .app-icon { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .side-bottom { margin-top: auto; padding: 15px 8px 2px; color: #b6c5bb; font-size: 12px; line-height: 1.6; }
+    .local-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--lime); vertical-align: 1px; }
+    main { width: min(1450px, 100%); margin: 0 auto; padding: 32px clamp(22px, 3.6vw, 52px) 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+    .eyebrow { margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1.15px; text-transform: uppercase; }
+    h1 { margin: 0; font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: clamp(30px, 3vw, 40px); font-weight: 800; letter-spacing: 0; line-height: 1.08; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button, .outline-button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color .16s, transform .16s;
+    }
+    .icon-button:hover, .outline-button:hover { border-color: #aab8ae; transform: translateY(-1px); }
+    .icon-button { width: 40px; padding: 0; font-size: 18px; }
+    .button-icon { display: block; width: 18px; height: 18px; flex: 0 0 18px; }
+    .month-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: rgb(255 255 255 / 78%); }
+    .month-switcher { display: flex; align-items: center; gap: 9px; }
+    .month-switcher h2 { min-width: 170px; margin: 0; font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0; }
+    .month-switcher .icon-button { width: 34px; min-height: 34px; }
+    .rate-control { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .rate-control input { width: 122px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; outline: none; color: var(--ink); background: white; font-weight: 650; }
+    .rate-control input:focus, .field input:focus, .field select:focus { border-color: #578b72; box-shadow: 0 0 0 3px rgb(87 139 114 / 12%); }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .summary-card { position: relative; min-width: 0; overflow: hidden; padding: 20px; border: 1px solid #d9e3dc; border-radius: 8px; background: var(--white); box-shadow: 0 8px 24px rgb(28 45 38 / 9%); }
+    .summary-card::before { position: absolute; top: 0; right: 0; left: 0; height: 4px; background: var(--green); content: ""; }
+    .summary-card.expense::before { background: var(--coral); }
+    .summary-card.projected::before { background: var(--gold); }
+    .summary-label { display: flex; min-height: 20px; align-items: center; justify-content: space-between; gap: 8px; color: #526159; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+    .summary-glyph { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: var(--green); background: var(--green-light); font-size: 15px; }
+    .summary-card.expense .summary-glyph { color: #a6513b; background: #faebe5; }
+    .summary-card.projected .summary-glyph { color: #667d2c; background: #f0f5dd; }
+    .summary-value { overflow: hidden; margin: 17px 0 8px; font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: clamp(28px, 2.6vw, 38px); font-weight: 900; letter-spacing: 0; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+    .summary-note { margin: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(285px, .85fr); gap: 16px; margin-top: 21px; align-items: start; }
+    .panel { min-width: 0; border: 1px solid #d9e3dc; border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 21px 16px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 0; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .expense-total { color: #a6513b; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .spend-overview { padding: 16px 21px 18px; border-bottom: 1px solid var(--line); }
+    .spend-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--muted); font-size: 11px; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 10px; background: #eef1ed; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--coral); transition: width .3s ease; }
+    .transaction-list { min-height: 174px; }
+    .transaction-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 21px; border-bottom: 1px solid #eef0ed; }
+    .transaction-row:last-child { border-bottom: 0; }
+    .transaction-main { display: flex; min-width: 0; align-items: center; gap: 12px; }
+    .category-icon { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 9px; color: #476651; background: #edf3ec; font-size: 16px; }
+    .transaction-copy { min-width: 0; }
+    .transaction-name { overflow: hidden; margin: 0 0 4px; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .transaction-meta { overflow: hidden; margin: 0; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .transaction-right { display: flex; align-items: center; gap: 9px; }
+    .transaction-amount { color: #a6513b; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .delete-button { display: grid; width: 29px; height: 29px; place-items: center; border: 0; border-radius: 5px; color: #89928c; background: transparent; font-size: 16px; }
+    .delete-button:hover { color: #a6513b; background: #faebe5; }
+    .empty-state { display: grid; min-height: 174px; place-content: center; justify-items: center; padding: 24px; color: var(--muted); text-align: center; }
+    .empty-mark { display: grid; width: 40px; height: 40px; margin-bottom: 10px; place-items: center; border-radius: 50%; color: var(--green); background: var(--green-light); font-size: 19px; }
+    .empty-state strong { margin-bottom: 4px; color: var(--ink); font-size: 13px; }
+    .empty-state span { font-size: 11px; }
+    .form-panel { padding-bottom: 18px; }
+    .form-panel .panel-head { border-bottom: 0; padding-bottom: 10px; }
+    .expense-form { display: grid; gap: 13px; padding: 1px 20px 0; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: #505d56; font-size: 11px; font-weight: 650; }
+    .field input, .field select { width: 100%; min-height: 39px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; outline: none; color: var(--ink); background: white; }
+    .field input::placeholder { color: #a1aaa4; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .amount-wrap { position: relative; }
+    .amount-wrap span { position: absolute; top: 50%; left: 11px; color: var(--muted); transform: translateY(-50%); }
+    .amount-wrap input { padding-left: 27px; }
+    .primary-button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; color: white; background: var(--green); font-weight: 800; box-shadow: 0 5px 14px rgb(17 107 97 / 18%); transition: background .16s, transform .16s, box-shadow .16s; }
+    .primary-button:hover { background: #11685f; transform: translateY(-1px); }
+    .form-hint { margin: -4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .income-panel { margin-top: 20px; }
+    .income-total { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .income-tools { display: flex; align-items: center; gap: 16px; }
+    .income-table-wrap { overflow-x: auto; }
+    .income-table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+    .income-table th { padding: 12px 16px; color: #526159; background: #f4f7f5; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .income-table td { padding: 14px 16px; border-top: 1px solid #eef0ed; font-size: 13px; }
+    .income-table th:first-child, .income-table td:first-child { padding-left: 21px; }
+    .income-table th:last-child, .income-table td:last-child { padding-right: 21px; text-align: right; }
+    .income-entry-row td { background: #f3faf8; }
+    .table-input { width: 100%; min-height: 37px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 5px; outline: none; color: var(--ink); background: white; }
+    .table-input:focus { border-color: #4a9b8e; box-shadow: 0 0 0 3px rgb(74 155 142 / 12%); }
+    .table-input.amount { max-width: 150px; }
+    .income-table .primary-button { min-height: 37px; padding: 0 13px; white-space: nowrap; }
+    .income-entry-row td:last-child { text-align: right; }
+    .income-note-cell { color: var(--muted); }
+    .income-amount-cell { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .income-empty td { height: 74px; color: var(--muted); text-align: center; }
+    .income-delete { display: inline-grid; width: 29px; height: 29px; place-items: center; border: 0; border-radius: 5px; color: #89928c; background: transparent; font-size: 16px; }
+    .income-delete:hover { color: #a6513b; background: #faebe5; }
+    [hidden] { display: none !important; }
+    .calendar-panel { overflow: hidden; }
+    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .calendar-weekday { padding: 11px 8px; color: var(--muted); background: #fafcfb; font-size: 10px; font-weight: 700; text-align: center; text-transform: uppercase; }
+    .calendar-day { position: relative; display: flex; min-width: 0; min-height: 112px; flex-direction: column; align-items: flex-start; gap: 12px; padding: 12px; border: 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); color: var(--ink); background: white; text-align: left; }
+    .calendar-day:nth-child(7n) { border-right: 0; }
+    .calendar-day:hover { background: #f5faf8; }
+    .calendar-day.outside-month { background: #f8faf8; }
+    .calendar-day.outside-month .day-number { color: #aab4ae; }
+    .day-number { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 650; }
+    .calendar-day.today .day-number { color: white; background: var(--green); }
+    .day-status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; line-height: 1.3; }
+    .day-status::before { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #d3dbd6; content: ""; }
+    .calendar-day.has-income .day-status { color: var(--green); font-weight: 650; }
+    .calendar-day.has-income .day-status::before { background: var(--green); }
+    .calendar-day.future .day-status { display: none; }
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 17px; padding: 14px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .calendar-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: #d3dbd6; }
+    .legend-dot.recorded { background: var(--green); }
+    dialog { width: min(460px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--white); box-shadow: 0 24px 80px rgb(16 44 38 / 24%); }
+    dialog::backdrop { background: rgb(17 39 34 / 42%); backdrop-filter: blur(2px); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 21px 22px 16px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { margin: 0; font-family: "Aptos Display", "Trebuchet MS", sans-serif; font-size: 22px; font-weight: 800; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-form { display: grid; gap: 15px; padding: 18px 22px 22px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+    .dialog-actions .primary-button { min-width: 126px; padding: 0 14px; }
+    .connection-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .connection-status::before { width: 7px; height: 7px; border-radius: 50%; background: #91a096; content: ""; }
+    .connection-status.connected { color: var(--green); }
+    .connection-status.connected::before { background: var(--green); }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 3; padding: 12px 16px; border-radius: 6px; color: white; background: var(--green); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 205px minmax(0, 1fr); }
+      .sidebar { padding-right: 14px; padding-left: 14px; }
+      main { padding-right: 24px; padding-left: 24px; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: minmax(0, 1fr); }
+      .form-panel { grid-row: 1; }
+      .expense-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .expense-form .field:first-child, .expense-form .form-hint { grid-column: 1 / -1; }
+      .expense-form .primary-button { align-self: end; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { display: block; }
+      .sidebar { position: sticky; top: 0; z-index: 2; min-height: 0; height: auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px; padding: 8px 12px 10px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand-name { display: inline; font-size: 15px; }
+      .side-label, .side-bottom { display: none; }
+      .sidebar nav { display: grid; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; overflow: visible; }
+      .side-link { min-width: 0; min-height: 37px; justify-content: center; gap: 3px; padding: 0 2px; font-size: 9px; }
+      .side-link .side-icon { width: auto; font-size: 14px; }
+      main { padding: 25px 17px 34px; }
+      .topbar { align-items: flex-start; margin-bottom: 26px; }
+      .header-actions .outline-button { width: 40px; padding: 0; font-size: 0; }
+      .header-actions .outline-button .button-icon { font-size: 17px; }
+      .connection-status { display: none; }
+      .header-actions #add-income-button { width: 40px; padding: 0; font-size: 0; }
+      .header-actions #add-income-button .button-icon { font-size: 17px; }
+      .header-actions #add-payment-button { width: 40px; padding: 0; font-size: 0; }
+      .header-actions #add-payment-button::before { content: "+"; font-size: 22px; font-weight: 800; }
+      .month-row { align-items: flex-start; flex-direction: column; padding: 10px; }
+      .month-switcher h2 { min-width: 145px; font-size: 20px; }
+      .rate-control { width: 100%; justify-content: space-between; }
+      .summary-grid { gap: 9px; }
+      .summary-card { padding: 14px 13px; }
+      .summary-value { font-size: clamp(21px, 6vw, 28px); }
+      .summary-label { font-size: 11px; }
+      .summary-note { font-size: 10px; }
+      .income-table th { padding-right: 10px; padding-left: 10px; }
+      .income-table th:first-child, .income-table td:first-child { padding-left: 13px; }
+      .income-table th:last-child, .income-table td:last-child { padding-right: 13px; }
+      .income-table { min-width: 0; display: block; }
+      .income-table thead, .income-table tbody { display: block; }
+      .income-table thead { display: none; }
+      .income-entry-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; padding: 12px 13px; }
+      .income-entry-row td { display: block; min-width: 0; padding: 0 !important; border: 0; text-align: left !important; }
+      .income-entry-row td::before { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+      .income-entry-row td:nth-child(1)::before { content: "Date"; }
+      .income-entry-row td:nth-child(2)::before { content: "Income"; }
+      .income-entry-row td:nth-child(3), .income-entry-row td:nth-child(4) { grid-column: 1 / -1; }
+      .income-entry-row td:nth-child(3)::before { content: "Note"; }
+      .income-entry-row td:nth-child(4) .primary-button { width: 100%; }
+      #income-list tr:not(.income-empty) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 13px; border-top: 1px solid #eef0ed; }
+      #income-list td { display: block; padding: 0; border: 0; }
+      #income-list td:first-child { grid-column: 1; grid-row: 1; padding-left: 0; }
+      #income-list td:nth-child(2) { grid-column: 2; grid-row: 1; text-align: right; }
+      #income-list td:nth-child(3) { grid-column: 1; grid-row: 2; }
+      #income-list td:last-child { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: flex-end; padding-right: 0; }
+      #income-list .income-empty { display: block; padding: 10px 13px; }
+      #income-list .income-empty td { padding: 0; }
+      .calendar-weekday { padding: 9px 2px; font-size: 9px; }
+      .calendar-panel .panel-head { align-items: stretch; flex-direction: column; }
+      .calendar-panel .month-switcher { width: 100%; justify-content: space-between; }
+      .calendar-panel .month-switcher h2 { min-width: 0; font-size: 18px; text-align: center; }
+      .calendar-day { min-height: 76px; gap: 6px; align-items: center; padding: 7px 2px; border-right: 1px solid var(--line); }
+      .day-number { width: 24px; height: 24px; font-size: 11px; }
+      .day-status { justify-content: center; gap: 0; font-size: 0; }
+      .day-status::before { width: 8px; height: 8px; flex-basis: 8px; }
+      .calendar-legend { gap: 11px; padding: 12px 14px; font-size: 10px; }
+      .dialog-head { padding-right: 17px; padding-left: 17px; }
+      .dialog-form { padding-right: 17px; padding-left: 17px; }
+      .content-grid { margin-top: 15px; }
+      .expense-form { grid-template-columns: 1fr; padding-right: 16px; padding-left: 16px; }
+      .expense-form .field:first-child, .expense-form .form-hint { grid-column: auto; }
+      .panel-head { padding-right: 16px; padding-left: 16px; }
+      .spend-overview { padding-right: 16px; padding-left: 16px; }
+      .transaction-row { padding-right: 13px; padding-left: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><img class="brand-mark" src="/daily-income-icon.svg" alt=""><span class="brand-name">Daily Income</span></div>
+      <p class="side-label">Workspace</p>
+      <nav aria-label="Pages">
+        <a class="side-link active" href="#dashboard" data-page="dashboard" aria-current="page"><span class="side-icon" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>Dashboard</a>
+        <a class="side-link" href="#income" data-page="income"><span class="side-icon" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Income</a>
+        <a class="side-link" href="#payments" data-page="payments"><span class="side-icon" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Payments</a>
+        <a class="side-link" href="#expenses" data-page="expenses"><span class="side-icon" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 9"/><path d="M15 18h6v-6"/></svg></span>Expenses</a>
+        <a class="side-link" href="#calendar" data-page="calendar"><span class="side-icon" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span>Calendar</a>
+      </nav>
+      <div class="side-bottom"><span class="local-dot" aria-hidden="true"></span>Saved on this device<br>Only you can see your records.</div>
+    </aside>
+
+    <main id="overview">
+      <header class="topbar">
+        <div><p class="eyebrow">Your money, in focus</p><h1 id="page-title">Dashboard</h1></div>
+        <div class="header-actions">
+          <span class="connection-status" id="connection-status">On this device</span>
+          <button class="primary-button" id="add-income-button" type="button" title="Add income" aria-label="Add income"><svg class="button-icon app-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add income</button>
+          <button class="outline-button" id="add-payment-button" type="button" title="Receive payment" aria-label="Receive payment">Receive payment</button>
+          <button class="outline-button" id="export-button" type="button" title="Download your income and expense records as CSV"><svg class="button-icon app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v4h14v-4"/></svg>Export CSV</button>
+          <button class="icon-button" id="reset-button" type="button" title="Clear all saved records" aria-label="Clear all saved records"><svg class="app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/></svg></button>
+        </div>
+      </header>
+
+      <div class="month-row" id="month-row">
+        <div class="month-switcher">
+          <button class="icon-button" id="previous-month" type="button" aria-label="Previous month"><svg class="app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <h2 id="month-heading"></h2>
+          <button class="icon-button" id="next-month" type="button" aria-label="Next month"><svg class="app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <label class="rate-control" for="daily-rate">Daily target <input id="daily-rate" type="number" min="0" step="1" inputmode="decimal" aria-label="Daily income amount"></label>
+      </div>
+
+      <section id="page-dashboard" data-view="dashboard" aria-label="Monthly summary">
+        <div class="summary-grid" aria-live="polite">
+          <article class="summary-card">
+            <div class="summary-label">Expected income <span class="summary-glyph" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-8"/><path d="M14 7h6v6"/></svg></span></div>
+            <p class="summary-value" id="income-value">0</p>
+            <p class="summary-note" id="income-summary-note">This month</p>
+          </article>
+          <article class="summary-card expense">
+            <div class="summary-label">Expenses <span class="summary-glyph" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><path d="m4 7 6 6 4-4 6 8"/><path d="M14 17h6v-6"/></svg></span></div>
+            <p class="summary-value" id="expense-value">0</p>
+            <p class="summary-note" id="expense-note">0 records this month</p>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Current balance <span class="summary-glyph" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h.01"/><path d="M6 6V4h12v2"/></svg></span></div>
+            <p class="summary-value" id="balance-value">0</p>
+            <p class="summary-note">Money received minus expenses</p>
+          </article>
+          <article class="summary-card projected">
+            <div class="summary-label">Outstanding <span class="summary-glyph" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15" r="3"/><path d="M12 13v2l1.5 1"/></svg></span></div>
+            <p class="summary-value" id="projected-value">0</p>
+            <p class="summary-note" id="projected-note">At this daily income</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel income-panel" id="page-income" data-view="income" aria-labelledby="income-log-heading" hidden>
+        <div class="panel-head">
+          <div><h2 class="panel-title" id="income-log-heading">Daily income log</h2><p class="panel-subtitle">Review recorded income and remove entries when needed.</p></div>
+          <div class="income-tools"><span class="income-total" id="income-list-total">0</span></div>
+        </div>
+        <div class="income-table-wrap">
+          <table class="income-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Income</th><th scope="col">Note</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="income-list"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel income-panel" id="page-payments" data-view="payments" aria-labelledby="payments-heading" hidden>
+        <div class="panel-head">
+          <div><h2 class="panel-title" id="payments-heading">Payments received</h2><p class="panel-subtitle">Review received money and its allocations.</p></div>
+          <div class="income-tools"><span class="income-total" id="payments-list-total">0</span></div>
+        </div>
+        <div class="income-table-wrap">
+          <table class="income-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Received</th><th scope="col">Method</th><th scope="col">Reference</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="payments-list"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="content-grid" id="page-expenses" data-view="expenses" hidden>
+        <section class="panel" id="transactions" aria-labelledby="transactions-heading">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="transactions-heading">Recent expenses</h2><p class="panel-subtitle">Your spending for the selected month</p></div>
+            <span class="expense-total" id="list-total">0</span>
+          </div>
+          <div class="spend-overview">
+            <div class="spend-meta"><span>Income used by expenses</span><span id="spend-percent">0%</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Income used by expenses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+          </div>
+          <div class="transaction-list" id="transaction-list"></div>
+        </section>
+
+        <section class="panel form-panel" aria-labelledby="add-heading">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="add-heading">Add an expense</h2><p class="panel-subtitle">Keep a clear record as you go</p></div>
+          </div>
+          <form class="expense-form" id="expense-form">
+            <div class="field">
+              <label for="expense-title">What was it for?</label>
+              <input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Groceries" required>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="expense-amount">Amount</label>
+                <div class="amount-wrap"><span aria-hidden="true">¤</span><input id="expense-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+              </div>
+              <div class="field">
+                <label for="expense-date">Date</label>
+                <input id="expense-date" name="date" type="date" required>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="expense-category">Category</label>
+                <select id="expense-category" name="category">
+                  <option>Food</option><option>Transport</option><option>Housing</option><option>Bills</option><option>Health</option><option>Shopping</option><option>Other</option>
+                </select>
+              </div>
+              <button class="primary-button" type="submit"><span aria-hidden="true">＋</span>Save expense</button>
+            </div>
+            <p class="form-hint">Your records are saved in MySQL on this computer.</p>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel calendar-panel" id="page-calendar" data-view="calendar" aria-labelledby="calendar-heading" hidden>
+        <div class="panel-head">
+          <div><h2 class="panel-title" id="calendar-heading">Income calendar</h2><p class="panel-subtitle">Select a day to add or update an income entry.</p></div>
+          <div class="month-switcher">
+            <button class="icon-button" id="calendar-previous" type="button" aria-label="Previous month"><svg class="app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <h2 class="panel-title" id="calendar-month"></h2>
+            <button class="icon-button" id="calendar-next" type="button" aria-label="Next month"><svg class="app-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true"><div class="calendar-weekday">Sun</div><div class="calendar-weekday">Mon</div><div class="calendar-weekday">Tue</div><div class="calendar-weekday">Wed</div><div class="calendar-weekday">Thu</div><div class="calendar-weekday">Fri</div><div class="calendar-weekday">Sat</div></div>
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Monthly income calendar"></div>
+        <div class="calendar-legend"><span><i class="legend-dot recorded" aria-hidden="true"></i>Recorded</span><span><i class="legend-dot" aria-hidden="true"></i>Not recorded</span></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="payment-dialog" aria-labelledby="payment-dialog-title">
+    <div class="dialog-head">
+      <div><h2 id="payment-dialog-title">Receive payment</h2><p>Record the payment and optionally allocate it to an income date.</p></div>
+      <button class="icon-button" id="close-payment-dialog" type="button" aria-label="Close payment window">×</button>
+    </div>
+    <form class="dialog-form" id="payment-form">
+      <div class="field"><label for="payment-date">Payment date</label><input id="payment-date" name="date" type="date" required></div>
+      <div class="field"><label for="payment-amount">Amount received</label><input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div class="field-row">
+        <div class="field"><label for="payment-method">Payment method</label><input id="payment-method" name="method" type="text" maxlength="100" placeholder="Cash, bank, etc."></div>
+        <div class="field"><label for="payment-reference">Reference</label><input id="payment-reference" name="reference" type="text" maxlength="255" placeholder="Optional"></div>
+      </div>
+      <div class="field"><label for="payment-note">Note</label><input id="payment-note" name="note" type="text" maxlength="255" placeholder="Optional"></div>
+      <div class="field"><label for="allocation-income">Allocate to income date</label><select id="allocation-income" name="incomeId"><option value="">No allocation</option></select></div>
+      <div class="field"><label for="allocation-amount">Allocated amount</label><input id="allocation-amount" name="allocationAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      <div class="dialog-actions"><button class="outline-button" id="cancel-payment" type="button">Cancel</button><button class="primary-button" type="submit">Save payment</button></div>
+    </form>
+  </dialog>
+  <dialog id="income-dialog" aria-labelledby="income-dialog-title">
+    <div class="dialog-head">
+      <div><h2 id="income-dialog-title">Record daily income</h2><p>Choose the date this income belongs to.</p></div>
+      <button class="icon-button" id="close-income-dialog" type="button" aria-label="Close income window">×</button>
+    </div>
+    <form class="dialog-form" id="income-form">
+      <div class="field"><label for="income-date">Income date</label><input id="income-date" name="date" type="date" required></div>
+      <div class="field"><label for="income-amount">Amount</label><input id="income-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div class="field"><label for="income-note">Note <span class="form-hint">(optional)</span></label><input id="income-note" name="note" type="text" maxlength="60" placeholder="e.g. Daily wage"></div>
+      <div class="dialog-actions"><button class="outline-button" id="cancel-income" type="button">Cancel</button><button class="primary-button" type="submit">Save income</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "daily-income-ledger-v1";
+      const CATEGORY_MARKS = { Food: "◉", Transport: "↗", Housing: "⌂", Bills: "ϟ", Health: "+", Shopping: "◇", Other: "•" };
+      const today = new Date();
+      const state = loadState();
+      let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let toastTimer;
+      let cloudEnabled = false;
+
+      const byId = (id) => document.getElementById(id);
+      const dailyRateInput = byId("daily-rate");
+      const form = byId("expense-form");
+      const incomeForm = byId("income-form");
+      const paymentForm = byId("payment-form");
+
+      function loadState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            dailyRate: Number.isFinite(Number(parsed.dailyRate)) && parsed.dailyRate !== undefined ? Number(parsed.dailyRate) : 15000,
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses.filter((item) => item && typeof item.id !== "undefined" && typeof item.date === "string" && Number.isFinite(Number(item.amount))) : [],
+            incomes: Array.isArray(parsed.incomes) ? parsed.incomes.filter((item) => item && typeof item.id !== "undefined" && typeof item.date === "string" && Number.isFinite(Number(item.amount))) : [],
+            payments: Array.isArray(parsed.payments) ? parsed.payments.filter((item) => item && typeof item.id !== "undefined" && typeof item.date === "string" && Number.isFinite(Number(item.amount))) : [],
+            allocations: Array.isArray(parsed.allocations) ? parsed.allocations : []
+          };
+        } catch {
+          return { dailyRate: 15000, expenses: [], incomes: [], payments: [], allocations: [] };
+        }
+      }
+
+      function saveState() {
+        if (cloudEnabled) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast("Could not save. Check your browser storage settings.");
+        }
+      }
+
+      async function apiRequest(path, options = {}) {
+        const response = await fetch(path, { credentials: "same-origin", cache: "no-store", ...options });
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) throw new Error("The local MySQL API is not available.");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "The database request failed.");
+        return data;
+      }
+
+      function adoptCloudLedger(data) {
+        if (!data || !Array.isArray(data.incomes) || !Array.isArray(data.expenses)) {
+          throw new Error("The MySQL ledger returned an invalid response.");
+        }
+        state.dailyRate = Number.isFinite(Number(data.dailyRate)) ? Number(data.dailyRate) : state.dailyRate;
+        state.incomes = data.incomes;
+        state.expenses = data.expenses;
+        state.payments = Array.isArray(data.payments) ? data.payments : [];
+        state.allocations = Array.isArray(data.allocations) ? data.allocations : [];
+        state.totals = data.totals || null;
+        render();
+      }
+
+      async function sendLedgerAction(action, details = {}) {
+        const data = await apiRequest("/api/ledger", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, ...details })
+        });
+        adoptCloudLedger(data);
+      }
+
+      async function connectToCloud() {
+        const data = await apiRequest("/api/ledger");
+        adoptCloudLedger(data);
+        cloudEnabled = true;
+        byId("connection-status").textContent = "MySQL connected";
+        byId("connection-status").classList.add("connected");
+      }
+
+      async function initializeCloud() {
+        try {
+          const health = await apiRequest("/api/health");
+          if (!health.connected) throw new Error(health.error || "MySQL is not reachable.");
+          await connectToCloud();
+        } catch (error) {
+          cloudEnabled = false;
+          byId("connection-status").textContent = "On this device";
+          byId("connection-status").classList.remove("connected");
+          if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") showToast(`${error.message} Using this browser only.`);
+        }
+      }
+
+      function money(value) {
+        return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value);
+      }
+
+      function monthKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      function defaultIncomeDate() {
+        const dayCount = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+        const day = monthKey(visibleMonth) === monthKey(today) ? today.getDate() : Math.min(today.getDate(), dayCount);
+        return `${monthKey(visibleMonth)}-${String(day).padStart(2, "0")}`;
+      }
+
+      function formatDate(dateString) {
+        const [year, month, day] = dateString.split("-").map(Number);
+        return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(year, month - 1, day));
+      }
+
+      function safeText(value) {
+        const element = document.createElement("span");
+        element.textContent = value;
+        return element.innerHTML;
+      }
+
+      function showToast(message) {
+        const toast = byId("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function render() {
+        today.setTime(Date.now());
+        const key = monthKey(visibleMonth);
+        const monthExpenses = state.expenses.filter((item) => item.date.startsWith(key));
+        const monthIncomes = state.incomes.filter((item) => item.date.startsWith(key));
+        const monthPayments = state.payments.filter((item) => item.date.startsWith(key));
+        const expenseTotal = monthExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+        const incomeTotal = monthIncomes.reduce((sum, item) => sum + Number(item.amount), 0);
+        const recordedIncomeTotal = incomeTotal;
+        const receivedTotal = monthPayments.reduce((sum, item) => sum + Number(item.amount), 0);
+        const balance = receivedTotal - expenseTotal;
+        const outstanding = state.totals
+          ? Number(state.totals.outstanding)
+          : Math.max(0, state.incomes.reduce((sum, item) => sum + Number(item.amount), 0) - state.allocations.reduce((sum, item) => sum + Number(item.amount), 0));
+        const rate = receivedTotal > 0 ? Math.max(0, expenseTotal / receivedTotal * 100) : expenseTotal > 0 ? 100 : 0;
+
+        byId("month-heading").textContent = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(visibleMonth);
+        byId("income-value").textContent = money(incomeTotal);
+        byId("income-summary-note").textContent = `${receivedTotal ? money(receivedTotal) + " received" : "0 received"}`;
+        byId("expense-value").textContent = money(expenseTotal);
+        byId("expense-note").textContent = `${monthExpenses.length} ${monthExpenses.length === 1 ? "record" : "records"} this month`;
+        byId("balance-value").textContent = money(balance);
+        byId("projected-value").textContent = money(outstanding);
+        byId("projected-note").textContent = "Expected less allocated payments";
+        byId("list-total").textContent = money(expenseTotal);
+        byId("income-list-total").textContent = money(recordedIncomeTotal);
+        byId("spend-percent").textContent = `${Math.round(rate)}%`;
+        byId("progress-fill").style.width = `${Math.min(rate, 100)}%`;
+        document.querySelector(".progress-track").setAttribute("aria-valuenow", String(Math.min(Math.round(rate), 100)));
+        dailyRateInput.value = String(state.dailyRate);
+        renderCalendar();
+
+        const incomeList = byId("income-list");
+        if (!monthIncomes.length) {
+          incomeList.innerHTML = '<tr class="income-empty"><td colspan="4">No daily income entries for this month yet.</td></tr>';
+        } else {
+          incomeList.innerHTML = [...monthIncomes]
+            .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)))
+            .map((item) => `<tr><td>${formatDate(item.date)}</td><td class="income-amount-cell">${money(Number(item.amount))}</td><td class="income-note-cell">${safeText(item.note || "Daily income")}</td><td><button class="income-delete" type="button" data-income-delete="${safeText(item.id)}" aria-label="Delete income entry for ${formatDate(item.date)}" title="Delete income entry">×</button></td></tr>`)
+            .join("");
+        }
+
+        const paymentList = byId("payments-list");
+        if (!monthPayments.length) {
+          paymentList.innerHTML = '<tr class="income-empty"><td colspan="5">No payments received for this month yet.</td></tr>';
+        } else {
+          paymentList.innerHTML = [...monthPayments]
+            .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)))
+            .map((item) => `<tr><td>${formatDate(item.date)}</td><td class="income-amount-cell">${money(Number(item.amount))}</td><td>${safeText(item.method || "-")}</td><td class="income-note-cell">${safeText(item.reference || item.note || "-")}</td><td><button class="income-delete" type="button" data-payment-delete="${safeText(item.id)}" aria-label="Delete payment for ${formatDate(item.date)}" title="Delete payment">×</button></td></tr>`)
+            .join("");
+        }
+        byId("payments-list-total").textContent = money(receivedTotal);
+
+        const list = byId("transaction-list");
+        if (!monthExpenses.length) {
+          list.innerHTML = '<div class="empty-state"><span class="empty-mark" aria-hidden="true">＋</span><strong>No expenses recorded</strong><span>Add your first expense to see it here.</span></div>';
+          return;
+        }
+        list.innerHTML = [...monthExpenses]
+          .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+          .map((item) => `<article class="transaction-row"><div class="transaction-main"><span class="category-icon" aria-hidden="true">${CATEGORY_MARKS[item.category] || CATEGORY_MARKS.Other}</span><div class="transaction-copy"><p class="transaction-name">${safeText(item.title)}</p><p class="transaction-meta">${safeText(item.category || "Other")} · ${formatDate(item.date)}</p></div></div><div class="transaction-right"><span class="transaction-amount">−${money(Number(item.amount))}</span><button class="delete-button" type="button" data-delete="${safeText(item.id)}" aria-label="Delete ${safeText(item.title)}" title="Delete expense">×</button></div></article>`)
+          .join("");
+      }
+
+      dailyRateInput.addEventListener("change", async () => {
+        const value = Number(dailyRateInput.value);
+        if (!Number.isFinite(value) || value < 0) {
+          dailyRateInput.value = String(state.dailyRate);
+          showToast("Enter a valid daily income.");
+          return;
+        }
+        state.dailyRate = value;
+        saveState();
+        render();
+        if (cloudEnabled) showToast("Daily target saved on this device; the existing database has no settings table.");
+      });
+
+      byId("previous-month").addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+        byId("income-date").value = defaultIncomeDate();
+        render();
+      });
+      byId("next-month").addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+        byId("income-date").value = defaultIncomeDate();
+        render();
+      });
+
+      byId("expense-date").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      byId("income-date").value = defaultIncomeDate();
+      byId("income-amount").value = String(state.dailyRate);
+      incomeForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!incomeForm.reportValidity()) return;
+        const data = new FormData(incomeForm);
+        const entry = {
+          id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          date: String(data.get("date")),
+          amount: Number(data.get("amount")),
+          note: String(data.get("note")).trim()
+        };
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("income.add", { entry });
+          } catch (error) {
+            showToast(error.message);
+            return;
+          }
+        } else {
+          state.incomes.push(entry);
+          saveState();
+          render();
+        }
+        byId("income-dialog").close();
+        incomeForm.reset();
+        byId("income-date").value = defaultIncomeDate();
+        byId("income-amount").value = String(state.dailyRate);
+        byId("income-note").focus();
+        showToast(cloudEnabled ? "Daily income synced to MySQL." : "Daily income saved on this device.");
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const entry = {
+          id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          title: String(data.get("title")).trim(),
+          amount: Number(data.get("amount")),
+          date: String(data.get("date")),
+          category: String(data.get("category"))
+        };
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("expense.add", { entry });
+          } catch (error) {
+            showToast(error.message);
+            return;
+          }
+        } else {
+          state.expenses.push(entry);
+          saveState();
+          render();
+        }
+        form.reset();
+        byId("expense-date").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        byId("expense-title").focus();
+        showToast(cloudEnabled ? "Expense synced to MySQL." : "Expense saved on this device.");
+      });
+
+      byId("transaction-list").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-delete]");
+        if (!button) return;
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("expense.delete", { id: button.dataset.delete });
+            showToast("Expense deleted from MySQL.");
+          } catch (error) {
+            showToast(error.message);
+          }
+          return;
+        }
+        state.expenses = state.expenses.filter((item) => item.id !== button.dataset.delete);
+        saveState();
+        render();
+        showToast("Expense removed.");
+      });
+
+      byId("payments-list").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-payment-delete]");
+        if (!button) return;
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("payment.delete", { id: button.dataset.paymentDelete });
+            showToast("Payment deleted from MySQL.");
+          } catch (error) {
+            showToast(error.message);
+          }
+          return;
+        }
+        state.payments = state.payments.filter((item) => String(item.id) !== String(button.dataset.paymentDelete));
+        saveState();
+        render();
+        showToast("Payment removed.");
+      });
+
+      paymentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!paymentForm.reportValidity()) return;
+        const data = new FormData(paymentForm);
+        const amount = Number(data.get("amount"));
+        const incomeId = String(data.get("incomeId") || "");
+        const allocationAmount = Number(data.get("allocationAmount") || 0);
+        const allocations = incomeId && allocationAmount > 0
+          ? [{ incomeId: /^\d+$/.test(incomeId) ? Number(incomeId) : incomeId, amount: allocationAmount }]
+          : [];
+        if (allocations.length && allocationAmount > amount) {
+          showToast("Allocated amount cannot exceed the payment amount.");
+          return;
+        }
+        const payment = {
+          date: String(data.get("date")),
+          amount,
+          method: String(data.get("method") || "").trim(),
+          reference: String(data.get("reference") || "").trim(),
+          note: String(data.get("note") || "").trim()
+        };
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("payment.add", { payment, allocations });
+          } catch (error) {
+            showToast(error.message);
+            return;
+          }
+        } else {
+          const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+          state.payments.push({ id, ...payment });
+          saveState();
+          render();
+        }
+        byId("payment-dialog").close();
+        showToast(cloudEnabled ? "Payment saved in MySQL." : "Payment saved on this device.");
+      });
+
+      byId("income-list").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-income-delete]");
+        if (!button) return;
+        if (cloudEnabled) {
+          try {
+            await sendLedgerAction("income.delete", { id: button.dataset.incomeDelete });
+            showToast("Income entry deleted from MySQL.");
+          } catch (error) {
+            showToast(error.message);
+          }
+          return;
+        }
+        state.incomes = state.incomes.filter((item) => item.id !== button.dataset.incomeDelete);
+        saveState();
+        render();
+        showToast("Income entry removed.");
+      });
+
+      byId("export-button").addEventListener("click", () => {
+        const rows = [
+          ["Date", "Type", "Description", "Category", "Amount"],
+          ...state.incomes.map((item) => [item.date, "Income", item.note || "Daily income", "", item.amount]),
+          ...state.payments.map((item) => [item.date, "Payment", item.note || item.reference || "Payment received", item.method || "", item.amount]),
+          ...state.expenses.map((item) => [item.date, "Expense", item.title, item.category, item.amount])
+        ];
+        const csv = rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = `daily-income-ledger-${monthKey(today)}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast("Ledger file downloaded.");
+      });
+
+      byId("reset-button").addEventListener("click", () => {
+        if (cloudEnabled) {
+          showToast("Bulk database clearing is disabled. Use the individual delete controls.");
+          return;
+        }
+        if (!confirm("Clear this browser's locally saved records?")) return;
+        state.expenses = [];
+        state.incomes = [];
+        state.payments = [];
+        state.allocations = [];
+        state.dailyRate = 15000;
+        saveState();
+        render();
+        showToast("Local browser records cleared.");
+      });
+
+      const pageTitles = { dashboard: "Dashboard", income: "Income", payments: "Payments", expenses: "Expenses", calendar: "Calendar" };
+
+      function setActivePage(page) {
+        const selectedPage = pageTitles[page] ? page : "dashboard";
+        document.querySelectorAll("[data-view]").forEach((view) => {
+          view.hidden = view.dataset.view !== selectedPage;
+        });
+        document.querySelectorAll(".side-link[data-page]").forEach((link) => {
+          const active = link.dataset.page === selectedPage;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        byId("page-title").textContent = pageTitles[selectedPage];
+        byId("month-row").hidden = selectedPage === "calendar";
+        render();
+      }
+
+      function openIncomeDialog(date = defaultIncomeDate()) {
+        byId("income-date").value = date;
+        byId("income-amount").value = String(state.dailyRate);
+        byId("income-note").value = "";
+        byId("income-dialog").showModal();
+        byId("income-date").focus();
+      }
+
+      function openPaymentDialog() {
+        byId("payment-date").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        byId("payment-form").reset();
+        byId("payment-date").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        const incomeSelect = byId("allocation-income");
+        incomeSelect.innerHTML = '<option value="">No allocation</option>' + [...state.incomes]
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map((item) => `<option value="${safeText(item.id)}">${formatDate(item.date)} - ${money(Number(item.amount))}</option>`)
+          .join("");
+        byId("payment-dialog").showModal();
+        byId("payment-date").focus();
+      }
+
+      function renderCalendar() {
+        const year = visibleMonth.getFullYear();
+        const month = visibleMonth.getMonth();
+        const monthDate = new Date(year, month, 1);
+        const firstWeekday = monthDate.getDay();
+        const dayCount = new Date(year, month + 1, 0).getDate();
+        const cellCount = Math.ceil((firstWeekday + dayCount) / 7) * 7;
+        const totalsByDate = new Map();
+        state.incomes.forEach((item) => {
+          totalsByDate.set(item.date, (totalsByDate.get(item.date) || 0) + Number(item.amount));
+        });
+        const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        byId("calendar-month").textContent = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(monthDate);
+        byId("calendar-grid").innerHTML = Array.from({ length: cellCount }, (_, index) => {
+          const date = new Date(year, month, index - firstWeekday + 1);
+          const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+          const amount = totalsByDate.get(dateString);
+          const isCurrentMonth = date.getMonth() === month;
+          const isToday = dateString === todayString;
+          const isFuture = dateString > todayString;
+          const hasIncome = amount !== undefined && !isFuture;
+          const status = isFuture ? "Future date" : hasIncome ? `Recorded: ${money(amount)}` : "Not recorded";
+          const classes = ["calendar-day", isCurrentMonth ? "" : "outside-month", isToday ? "today" : "", hasIncome ? "has-income" : "", isFuture ? "future" : ""].filter(Boolean).join(" ");
+          const accessibleDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(date);
+          return `<button class="${classes}" type="button" role="gridcell" data-calendar-date="${dateString}" aria-label="${accessibleDate}: ${status}. Select to record income."${isToday ? ' aria-current="date"' : ""}><span class="day-number">${date.getDate()}</span><span class="day-status">${isFuture ? "" : hasIncome ? `Recorded · ${money(amount)}` : "Not recorded"}</span></button>`;
+        }).join("");
+      }
+
+      byId("add-income-button").addEventListener("click", () => openIncomeDialog());
+      byId("add-payment-button").addEventListener("click", openPaymentDialog);
+      byId("close-payment-dialog").addEventListener("click", () => byId("payment-dialog").close());
+      byId("cancel-payment").addEventListener("click", () => byId("payment-dialog").close());
+      byId("payment-dialog").addEventListener("click", (event) => {
+        if (event.target === byId("payment-dialog")) byId("payment-dialog").close();
+      });
+      byId("close-income-dialog").addEventListener("click", () => byId("income-dialog").close());
+      byId("cancel-income").addEventListener("click", () => byId("income-dialog").close());
+      byId("income-dialog").addEventListener("click", (event) => {
+        if (event.target === byId("income-dialog")) byId("income-dialog").close();
+      });
+      document.querySelectorAll(".side-link[data-page]").forEach((link) => {
+        link.addEventListener("click", () => setActivePage(link.dataset.page));
+      });
+      window.addEventListener("hashchange", () => setActivePage(window.location.hash.slice(1)));
+      byId("calendar-previous").addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+        render();
+      });
+      byId("calendar-next").addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+        render();
+      });
+      byId("calendar-grid").addEventListener("click", (event) => {
+        const dayButton = event.target.closest("[data-calendar-date]");
+        if (!dayButton) return;
+        const [year, month] = dayButton.dataset.calendarDate.split("-").map(Number);
+        visibleMonth = new Date(year, month - 1, 1);
+        render();
+        openIncomeDialog(dayButton.dataset.calendarDate);
+      });
+
+      render();
+      const requestedPage = window.location.hash.slice(1);
+      setActivePage(pageTitles[requestedPage] ? requestedPage : "dashboard");
+      initializeCloud();
+    })();
+  </script>
+</body>
+</html>
