@@ -58,4 +58,28 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-The production site is written to `dist/`. The Vercel deployment remains static and uses browser-local storage.
+## Deploy to Vercel
+
+The Vercel deployment serves the Vite frontend from `dist/` and the `/api/health`
+and `/api/ledger` endpoints as Node.js serverless functions. In the Vercel
+project's **Settings → Environment Variables**, set these variables for each
+environment you deploy (Production, and Preview if needed):
+
+```text
+MYSQL_HOST=<public host of your MySQL server>
+MYSQL_PORT=3306
+MYSQL_USER=<database user>
+MYSQL_PASSWORD=<database password>
+MYSQL_DATABASE=income_expense_app
+```
+
+Use the host and database name for the existing ledger database. The MySQL
+server must accept connections from Vercel; `127.0.0.1` and other local-only
+hosts work only for local development. The API enables TLS automatically for
+non-local database hosts. Do not put database credentials in frontend code or
+commit them to the repository. Redeploy after setting or changing environment
+variables.
+
+After deployment, open the app and confirm the status reads **MySQL connected**.
+If it does not, check the Vercel function logs and verify the database host,
+credentials, network access, and existing table names.
